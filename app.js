@@ -111,7 +111,9 @@ const words=()=>{view.innerHTML=`<div class="in"><label class="lbl" for="wq">Loo
 /* ---------- the settings ---------- */
 const CHK=x=>{let h=7;for(const c of x)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
 const pack=()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify({t:Date.now(),did:S.did,ex:S.ex,best:S.best,letter:S.letter,name:S.name,won:S.won,last:S.last}))));return`C1.${CHK(b)}.${b}`};
-const unpack=x=>{const m=x.replace(/\s/g,'').match(/^C1\.(\w+)\.([\w+/=]+)$/);if(!m||CHK(m[2])!==m[1])return'This code is not complete. Copy it again.';try{const d=JSON.parse(decodeURIComponent(escape(atob(m[2]))));if(Math.abs(Date.now()-d.t)>36e5)return'This code is too old. Make a new code on the first phone.';for(const n in d.letter)if(hash(+n,d.letter[n])!==HASH[n-1])return'This code is not correct.';for(const k of ['did','ex','best','letter','name','won','last'])S[k]=d[k]??S[k];save();return''}catch(e){return'This code is not correct.'}};
+const unpack=x=>{const m=x.replace(/\s/g,'').match(/^C1\.(\w+)\.([\w+/=]+)$/);if(!m||CHK(m[2])!==m[1])return'This code is not complete. Copy it again.';try{const d=JSON.parse(decodeURIComponent(escape(atob(m[2]))));if(Math.abs(Date.now()-d.t)>36e5)return'This code is too old. Make a new code on the first phone.';for(const n in d.letter)if(hash(+n,d.letter[n])!==HASH[n-1])return'This code is not correct.';const num=(o,ok)=>{const z={};for(let n=1;n<=NP;n++)if(o?.[n]!=null&&ok(o[n],n))z[n]=o[n];return z},did={};
+ for(let n=1;n<=NP;n++){const o={};for(const k in NAME)if(d.did?.[n]?.[k])o[k]=1;if(Object.keys(o).length)did[n]=o}
+ Object.assign(S,{did,ex:num(d.ex,x=>Array.isArray(x)&&x.length<100&&x.every(Number.isInteger)),best:num(d.best,x=>Number.isInteger(x)&&x>=0&&x<100),letter:num(d.letter,x=>/^[A-Z]$/.test(x)),name:String(d.name||'').slice(0,40),won:/^\d{1,2} [A-Za-z]{3,9} \d{4}$/.test(d.won)?d.won:'',last:/^p\d+(-\w+)?$/.test(d.last)?d.last:''});save();return''}catch(e){return'This code is not correct.'}};
 const settings=()=>{const seg=(id,t,o)=>`<p class="lbl" id="l-${id}">${t}</p><div class="seg" role="group" aria-labelledby="l-${id}">${o.map(([v,x])=>`<button data-k="${id}" data-v="${v}" aria-pressed="${(S[id]||'')===v}">${x}</button>`).join('')}</div>`,mail=MAIL.split('|');
  view.innerHTML=`<div class="in set"><h2>Look</h2>${seg('theme','Colors',[['','Like the phone'],['light','Light'],['dark','Dark']])}${seg('big','Text size',[['','Normal'],['1','Large']])}
  <h2>Videos</h2>${seg('sub','Subtitles',[['en','English'],['ar','العربية'],['two','Both'],['off','Off']])}${SITE?seg('hd','Quality',[['','Normal, 720p'],['1','High, 1080p']]):''}
@@ -127,9 +129,9 @@ const settings=()=>{const seg=(id,t,o)=>`<p class="lbl" id="l-${id}">${t}</p><di
  const settingsAt=()=>{const y=view.scrollTop;settings();view.scrollTop=y};
  if(mail[1]){const a=mail.join('@');$('ma').textContent=a;$('ml2').href='mailto:'+a+'?subject='+encodeURIComponent('Cryptography 1: a mistake in the app')}};
 /* ---------- visits are counted without names or cookies (goatcounter.com), only at the final address ---------- */
-let queue=[],asked=false;const LIVE=/github\.io$/.test(location.hostname);
-const send=()=>{const g=window.goatcounter;if(g?.count){queue.splice(0).forEach(x=>{try{g.count(x)}catch(e){}});return}if(asked||navigator.onLine===false)return;asked=true;window.goatcounter={no_onload:true};const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://bouzidi-na1.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';s.onload=send;s.onerror=()=>{asked=false;s.remove()};document.head.append(s)};
-const tally=(path,title,event=false)=>{if(!LIVE||navigator.onLine===false)return;queue.push({path:'crypto1/'+path,title:'Crypto: '+title,event});if(queue.length>20)queue.shift();send()};
+/* the visit is a small picture request: no program of another site runs in the app */
+const LIVE=/github\.io$/.test(location.hostname);
+const tally=(path,title,event=false)=>{if(!LIVE||navigator.onLine===false)return;new Image().src='https://bouzidi-na1.goatcounter.com/count?'+new URLSearchParams({p:(event?'':'/')+'crypto1/'+path,t:'Crypto: '+title,...(event?{e:'true'}:{}),s:`${screen.width},${screen.height},${devicePixelRatio||1}`,rnd:Math.random().toString(36).slice(2,8)})};
 addEventListener('appinstalled',()=>tally('installed','The app was installed',true));
 if(SITE&&'serviceWorker'in navigator&&!/^127/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- the opening: the wheel turns 3 steps and the title is decrypted ---------- */
