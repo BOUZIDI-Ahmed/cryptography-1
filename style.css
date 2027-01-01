@@ -134,3 +134,4 @@ video::-webkit-media-controls-fullscreen-button{display:none!important}
 .code{height:auto;padding:10px 14px;letter-spacing:0;font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 .ab{display:flex;gap:16px;align-items:center}.ab img{flex:none;border-radius:50%;background:#fff}
 .wh{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.wh [lang=ar]{font-size:17px;color:var(--link)}
+.note{margin:14px 0;padding:11px 14px;border-radius:12px;background:light-dark(#fff4d6,#3a3115);color:light-dark(#4a3600,#ffe9b0);font-size:15px;line-height:1.5}.note a{color:inherit;font-weight:700}
