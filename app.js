@@ -129,7 +129,8 @@ const settings=()=>{const seg=(id,t,o)=>`<p class="lbl" id="l-${id}">${t}</p><di
 /* ---------- visits are counted without names or cookies (goatcounter.com), only at the final address ---------- */
 /* the visit is a small picture request: no program of another site runs in the app */
 const LIVE=/github\.io$/.test(location.hostname);
-const tally=(path,title,event=false)=>{if(!LIVE||navigator.onLine===false)return;new Image().src='https://bouzidi-na1.goatcounter.com/count?'+new URLSearchParams({p:(event?'':'/')+'crypto1/'+path,t:'Crypto: '+title,...(event?{e:'true'}:{}),s:`${screen.width},${screen.height},${devicePixelRatio||1}`,rnd:Math.random().toString(36).slice(2,8)})};
+let from=document.referrer.startsWith(location.origin)?'':document.referrer;/* the site that the visitor comes from, sent with the first visit only */
+const tally=(path,title,event=false)=>{if(!LIVE||navigator.onLine===false)return;new Image().src='https://bouzidi-na1.goatcounter.com/count?'+new URLSearchParams({p:(event?'':'/')+'crypto1/'+path,t:'Crypto: '+title,...(event?{e:'true'}:{}),...(from?{r:from}:{}),s:`${screen.width},${screen.height},${devicePixelRatio||1}`,rnd:Math.random().toString(36).slice(2,8)});from=''};
 addEventListener('appinstalled',()=>tally('installed','The app was installed',true));
 if(SITE&&'serviceWorker'in navigator&&!/^127/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- the opening: the wheel turns 3 steps and the title is decrypted ---------- */
